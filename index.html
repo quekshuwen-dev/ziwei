@@ -229,6 +229,10 @@
         <button class="tab" data-mode="year">流年<small>Year</small></button>
         <button class="tab" data-mode="month">流月<small>Month</small></button>
       </div>
+      <div class="seg langseg" id="langSeg" style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px;display:flex;gap:0">
+        <button data-lang="en" class="on" style="font-size:12px;padding:7px 14px">EN</button>
+        <button data-lang="zh" style="font-size:12px;padding:7px 14px;font-family:var(--cjk)">中文</button>
+      </div>
       <div class="stepper" id="stepper" style="display:none">
         <button id="stepPrev">‹</button>
         <div class="lbl" id="stepLbl">—</div>
@@ -296,7 +300,22 @@
     '田宅':['Property','Home, property and family assets — your roots and what you accumulate and pass on.'],
     '福德':['Wellbeing','Inner life — peace of mind, what you enjoy, your spiritual and emotional fortune.'],
     '父母':['Parents','Parents and elders, bosses and authority figures, and matters of documents and patronage.']
+  };  var PALACE_ZH={
+    '命宫':['命宫','你的核心本性、气质与整个人生轨边——解读其他一切的根本视角。'],
+    '兄弟':['兄弟','兄弟姐妹、密友与日常资金——亲密互助和日常消费的气场。'],
+    '夫妻':['夫妻','婚姻、恋爱与伴侣——对方的性格、关系如何运转以及重要合合的时机。'],
+    '子女':['子女','子女、小辈与创意项目——教育方式、创造力与下一代缘分。'],
+    '财帛':['财帛','金錢与财富——收入来源、消费习惯和对财富的整体态度。'],
+    '疾厄':['疾厄','健康与体质——身体强弱、压力应对方式和容易浮现的问题。'],
+    '迁移':['迁移','外部世界与旅行——外出运气、堆市求财和陶生人如何对待你。'],
+    '䲆役':['䲆役','下属、雇佣与助手——也包括你所依赖的朋友与合作者。'],
+    '交友':['交友','朋友、同事与人脉——社交圈的气质和谁被吸引进你的世界。'],
+    '官禄':['官禄','事业与学业——工作风格、职业天花板和学业表现。'],
+    '田宅':['田宅','家庭与房产——家庭氛围、不动产运命和私下居隐环境。'],
+    '福德':['福德','心境与精神生活——内心平静、深层兴趣和真正带来成就感的事物。'],
+    '父母':['父母','父母、院校与上层——共同塑造你的人，以及文件与官方事宜。']
   };
+
 
   /* ---------- 14 major stars: nature + keywords ---------- */
   var STAR = {
@@ -333,7 +352,23 @@
     '天相':'loyalty, diplomacy and a fair, supportive streak','天梁':'principle, protectiveness and elder-like wisdom',
     '七杀':'boldness, independence and a pioneering edge','破军':'a drive to break the old and build something new'
   };
-  /* age helpers */
+  var STARKEY_ZH={
+    '紫微':'天生的权威感与领导力',
+    '天机':'敏锐、善谋划的进取心',
+    '太阳':'温暖、慈悠和公开奥本的天性',
+    '武曲':'实干、金錢感和直言不诱的枚度',
+    '天同':'随和、温和、享乐当下的性情',
+    '廉贞':'魅力、强烈和场面感十足',
+    '天府':'责任感、官僚气质与严谨的处世风格',
+    '太阴':'直觉、半隐密和资源丰富的内敛力',
+    '贪狼':'冲劲、直接和奇专欲强的行动力',
+    '巨门':'思考深入、善谈判和对道理极敏感',
+    '天相':'落落大方、外交心和协和万事的天赋',
+    '天梁':'创意、艺术天赋和对审美的极细敏感',
+    '七杀':'将司极强、就事不免票的执行力',
+    '破军':'无拘束的自由心与对小节的超脱'
+  };
+  /* ── age & stage helpers ── */
   function computeAge(){
     if(!S.astrolabe) return null;
     var p=S.astrolabe.solarDate.split('-'), by=+p[0], bm=+p[1], bd=+p[2];
@@ -348,28 +383,71 @@
   }
   function stageLabel(){
     var a=computeAge(); if(a===null) return '';
-    var s=lifeStage();
-    var m={child:'Child',teen:'Teen',young:'Young adult',adult:'Adult',senior:'Senior'};
-    return (m[s]||'')+' (age '+a+')';
+    var st=lifeStage();
+    var m=S.lang==='zh'
+      ?{child:'少年',teen:'青少年',young:'青年',adult:'成人',senior:'老年'}
+      :{child:'Child',teen:'Teen',young:'Young adult',adult:'Adult',senior:'Senior'};
+    return (m[st]||'')+(S.lang==='zh'?'(年龄 '+a+'岁)':' (age '+a+')');
   }
+
+  /* ── language helper ── */
+  function tx(en,zh){ return S.lang==='zh'?zh:en; }
+
+  /* ── bilingual palace-effect text (stage-aware) ── */
   function palaceEffectText(pname,stage){
-    var D={
+    var DZ={
+      '命宫':{child:'在根子处，他们具有{t}的天性。这是在课堂、家中和朋友间表现出的自然个性。',teen:'在根子处，你具有{t}的特质。这是现在正在塑造的个性，驱动你的选择。',young:'在根子处，你具有{t}的特质。这是你建立自我时所投射的能量。',adult:'在根子处，你具有{t}的特质。这是别人遇到的你，也是整个人生路径的动力核心。',senior:'在根子处，你具有{t}的特质。这一天性贯穿了你的人生旅程，并继续引导你前行。'},
+      '兄弟':{child:'与兄弟姐妹和玩伴相处，{t}塑造他们分享、竞争和建立情谊的方式。',teen:'与兄弟姐妹和近身同学相处，{t}塑造那些情谊纽带。',young:'与兄弟姐妹、密友和日常资金往来中，{t}都赋予各自色彩。',adult:'与兄弟姐妹和密友相处，{t}塑造那些情谊，同样的能量也常运作于日常流动资金中。',senior:'与兄弟姐妹和老年故交相处，{t}塑造那些成熟的情谊以及共同的家族财务。'},
+      '夫妻':{child:'在亲密的一对一友谊中，{t}尊定他们与他人建立关系的早期模式。',teen:'在最亲密的友谊和早期情感中，{t}塑造那些情谊纽带。',young:'在恋爱和早期伴侣关系中，{t}塑造你吸引谁以及关系的感受。',adult:'在恋爱和婚姻中，{t}决定了你吸引谁进入你的生命，以及关系如何实际运作。',senior:'在你的长期伴侣关系和婚姻中，{t}是贯穿你最亲密情感纽带的能量。'},
+      '子女':{child:'在玩耗、创作和与小年小孩相处方面，{t}是他们天生的山下和创造力。',teen:'在创意项目和带动小辈上，{t}是你在此处的天生能量。',young:'对于小辈和创业项目，{t}是你激励、教导和将思想化为现实的方式。',adult:'与子女、小辈和创业项目相处，{t}是你山养、教导和创造的方式。',senior:'与子女、孙子和下一代相处，{t}是你付出、教误和追求传承的方式。'},
+      '财帛':{child:'在零用錢和对事物的态度上，{t}是他们对拥有和花销的天生本能。',teen:'在兼职收入、消费和储蓄方面，{t}塑造你对金錢的天生态度。',young:'在早期收入和理财习惯上，{t}决定资金如何流入流出你的生活。',adult:'在金錢方面，{t}左右了你的赚钆方式、花销习惯和对财富的整体态度。',senior:'在积蓄、退休收入和财产传承上，{t}一直塑造并持续影响你与金錢的关系。'},
+      '疾厄':{child:'对于身体和精力，{t}是他们的体质——天生健强的地方，也是需多留意的地方。',teen:'对于你的身体和应对压力的方式，{t}是你的体质——优势和敏感点所在。',young:'在这个高强度的人生阶段中，{t}是你的体质，也是需要保持警觉的地方。',adult:'对于健康与身体，{t}是你的体质——压力和疾病容易在此浮现。',senior:'对于现阶段的健康与活力，{t}是你的体质——深入了解有助于支持长寿。'},
+      '迁移':{child:'在家外的广阔世界中，{t}是他们适应新环境和被他人接纳的方式。',teen:'在你的直接圈子之外，{t}是外部世界看待和接纳你的方式。',young:'在外出与旅行时，{t}是你移动的方式和陶生人对你的第一印象。',adult:'外出和旅行时，{t}是你移动的方式，也是陶生人看待你的方式。',senior:'在旅行、社区和家门之外的生活中，{t}是你被外界接纳的方式。'},
+      '䲆役':{child:'通过同学和友谊，{t}塑造他们自然吸引的人和建立的纽带。',teen:'通过你的朋友圈，{t}塑造你吸引谁、谁影响你和如何融入。',young:'通过日益成长的职业和社交网络，{t}塑造谁在你身边聚集和如何帮助你。',adult:'通过朋友、同事和助手，{t}塑造你的人脉和身边聚集的人。',senior:'通过长期友谊和社交圈子，{t}是运转你内心支持世界的能量。'},
+      '交友':{child:'通过同学和友谊，{t}塑造他们自然吸引的人和建立的纽带。',teen:'通过你的朋友圈，{t}塑造你吸引谁、谁影响你和如何融入。',young:'通过日益成长的职业和社交网络，{t}塑造谁在你身边聚集和如何帮助你。',adult:'通过朋友、同事和助手，{t}塑造你的人脉和身边聚集的人。',senior:'通过长期友谊和社交圈子，{t}是运转你内心支持世界的能量。'},
+      '官禄':{child:'在对待学业和学习的方式上，{t}是他们天生的学习风格和对成就的态度。',teen:'在学业、考试和早期职业方向中，{t}塑造你的表现和努力的落地。',young:'在早期职业和持续学习中，{t}是你的工作方式和上升速度。',adult:'在事业与工作中，{t}是你的工作风格和可能达到的高度。',senior:'在职业遗产和持续目标中，{t}是驱动你毕生事业的能量。'},
+      '田宅':{child:'在家庭和家庭环境中，{t}塑造他们对安全、稳定和个人空间的感受。',teen:'在家中——你的根据地、你的房间、你的家庭动态——{t}塑造你成长其中的环境。',young:'在家庭生活和走向房产的首步中，{t}塑造你如何安居和根植。',adult:'在家庭和房产方面，{t}塑造你的根基、居住场所和多年积累的资产。',senior:'在家庭和家族财产方面，{t}塑造你的居住环境和传给后人的东西。'},
+      '福德':{child:'内心里，{t}构建了他们的情感世界——什么使他们快乐，以及如何应对压力。',teen:'内心里，{t}塑造你的情绪、你所欣赏的事物和应对情绪起伏的方式。',young:'内心里，{t}塑造你的意义感、你所欣赏的事物和内心高韧力。',adult:'内心里，{t}塑造你的心境、你所欣赏的事物和内心平静。',senior:'内心里，{t}是你的内在满足感——在这些回望岁月中，情感和精神生活的质量。'},
+      '父母':{child:'与父母和老师相处，{t}塑造那些重要纽带，以及权威和引导如何落地。',teen:'与父母、老师和权威人物相处，{t}塑造那些正在重新谈判的纽带。',young:'与父母、导师和早期上司相处，{t}塑造你如何应对引导和权威。',adult:'与父母、长辈和上司相处，{t}塑造那些关系以及文件和执护事宜。',senior:'与长辈、权威人物以及自身作为父母或祖父母的角色相处，{t}塑造那些成熟的纽带。'}
+    };
+    var DE={
       '命宫':{child:'At their core, they carry {t}. This is their natural personality in class, at home and with friends.',teen:'At your core you carry {t}. This is the personality taking shape now and what drives your choices.',young:'At your core you carry {t}. This is the energy you lead with as you build your identity.',adult:'At your core you carry {t}. That is the personality people meet and the engine of your whole life path.',senior:'At your core you carry {t}. This nature has defined your journey and continues to shape how you move through life.'},
-      '兄弟':{child:'With siblings and close playmates, {t} colours how they share, compete and bond.',teen:'With siblings and close schoolmates, {t} shapes those bonds and hints at how you handle shared resources.',young:'With siblings, close peers and early friendships, {t} colours those bonds and your cashflow.',adult:'With brothers, sisters and close peers, {t} colours those bonds and often runs your day-to-day cashflow.',senior:'With siblings and long-standing friends, {t} shapes those mature bonds and shared family finances.'},
-      '夫妻':{child:'In close one-on-one friendships, {t} sets the early pattern for how they relate and bond with others.',teen:'In your closest friendships and early romantic interests, {t} shapes those bonds and hints at what you need in a partner.',young:'In romance and your early partnerships, {t} shapes who you attract and what those relationships feel like.',adult:'In love and marriage, {t} shapes who you attract and how the relationship actually runs.',senior:'In your long-term partnership and marriage, {t} is the energy that has run through your closest bond.'},
+      '兄弟':{child:'With siblings and close playmates, {t} colours how they share, compete and bond.',teen:'With siblings and close schoolmates, {t} shapes those bonds.',young:'With siblings, close peers and early friendships, {t} colours those bonds and your cashflow.',adult:'With brothers, sisters and close peers, {t} colours those bonds and often runs your day-to-day cashflow.',senior:'With siblings and long-standing friends, {t} shapes those mature bonds and shared family finances.'},
+      '夫妻':{child:'In close one-on-one friendships, {t} sets the early pattern for how they relate to others.',teen:'In your closest friendships and early romantic interests, {t} shapes those bonds.',young:'In romance and your early partnerships, {t} shapes who you attract and what those relationships feel like.',adult:'In love and marriage, {t} shapes who you attract and how the relationship actually runs.',senior:'In your long-term partnership and marriage, {t} is the energy that has run through your closest bond.'},
       '子女':{child:'In how they play, create and relate to younger children, {t} is their natural nurturing and creative energy.',teen:'In creative projects and how you mentor juniors, {t} is your natural energy here.',young:'With younger people and creative ventures, {t} is how you inspire, teach and bring ideas to life.',adult:'With children, juniors and creative projects, {t} is how you nurture, teach and create.',senior:'With children, grandchildren and the next generation, {t} is how you give, teach and shape a legacy.'},
       '财帛':{child:'Around pocket money and their attitude toward things, {t} is their natural instinct about having and spending.',teen:'Around part-time income, spending and saving, {t} sets your natural approach to money.',young:'Around your early income and financial habits, {t} is how money flows in and out of your life.',adult:'Around money, {t} drives how you earn, spend and feel about wealth.',senior:'Around savings, retirement income and what to pass on, {t} has shaped your relationship with money.'},
-      '疾厄':{child:'For their body and energy, {t} is their constitution — where they are robust and where to keep a watchful eye.',teen:'For your body and how you handle stress during this intense period, {t} is your constitution.',young:'For your health and energy through a demanding phase of life, {t} is your constitution.',adult:'For your health and body, {t} is your constitution — where stress and illness tend to surface.',senior:'For your health and vitality now, {t} is your constitution — worth understanding well to support longevity.'},
+      '疾厄':{child:'For their body and energy, {t} is their constitution — where they are robust and where to keep a watchful eye.',teen:'For your body and how you handle stress, {t} is your constitution — its strengths and sensitive spots.',young:'For your health and energy through a demanding phase of life, {t} is your constitution.',adult:'For your health and body, {t} is your constitution — where stress and illness tend to surface.',senior:'For your health and vitality now, {t} is your constitution — worth understanding well to support longevity.'},
       '迁移':{child:'Out in the wider world beyond home, {t} is how they adapt and how others receive them.',teen:'Outside your immediate circle, {t} is how the outside world sees and receives you.',young:'Out in the world — new cities, travel, networking — {t} is how you move and how strangers perceive you.',adult:'Out in the world and when you travel, {t} is how you move and how strangers receive you.',senior:'Out in the wider world — travel, community, life beyond home — {t} is how you are received.'},
-      '䲆役':{child:'Through schoolmates and friendships, {t} colours who they draw close and the bonds they form.',teen:'Through your friend group, {t} shapes who you attract, who influences you and how you fit in.',young:'Through your growing professional and social network, {t} flavours who gathers around you.',adult:'Through friends, colleagues and helpers, {t} flavours your network and who gathers around you.',senior:'Through long-term friendships, {t} is the energy running your inner world of support.'},
-      '交友':{child:'Through schoolmates and friendships, {t} colours who they draw close and the bonds they form.',teen:'Through your friend group, {t} shapes who you attract, who influences you and how you fit in.',young:'Through your growing professional and social network, {t} flavours who gathers around you.',adult:'Through friends, colleagues and helpers, {t} flavours your network and who gathers around you.',senior:'Through long-term friendships, {t} is the energy running your inner world of support.'},
-      '官禄':{child:'In how they approach school and learning, {t} is their natural study style and attitude toward achievement.',teen:'In studies, exams and your first sense of direction, {t} shapes how you perform and where your effort lands.',young:'In your early career and ongoing study, {t} is how you work, what you aim for and how fast you rise.',adult:'In career and work, {t} is your working style and how high your work can climb.',senior:'In the legacy of your career and your ongoing purpose, {t} is the energy that drove your lifework.'},
-      '田宅':{child:'At home and in their family environment, {t} shapes their sense of safety, stability and personal space.',teen:'At home — your base, your room, your family dynamics — {t} shapes the environment you are growing up in.',young:'In your home life and first steps toward property, {t} shapes where and how you set down roots.',adult:'At home and with property, {t} shapes your roots, your living space and what you build up.',senior:'At home and with family property, {t} shapes your living environment and what you pass on.'},
-      '福德':{child:'Inwardly, {t} sets their emotional world — what makes them happy and how they handle stress.',teen:'Inwardly, {t} shapes your moods, what you enjoy and how you handle the emotional swings of these years.',young:'Inwardly, {t} colours your sense of meaning, what you enjoy and your emotional resilience.',adult:'Inwardly, {t} sets your moods, what you enjoy and your peace of mind.',senior:'Inwardly, {t} is your inner contentment — the quality of your emotional and spiritual life.'},
-      '父母':{child:'With parents and teachers, {t} colours those key relationships and how authority and guidance land for them.',teen:'With parents, teachers and authority figures, {t} shapes those bonds during a time of renegotiation.',young:'With parents, mentors and early bosses, {t} shapes how you navigate guidance and authority.',adult:'With parents, elders and bosses, {t} shapes those relationships and matters of paperwork and patronage.',senior:'With elders, authority figures and your own role as a parent or grandparent, {t} shapes those mature bonds.'}
+      '䲆役':{child:'Through schoolmates and friendships, {t} colours who they draw close and the bonds they form.',teen:'Through your friend group, {t} shapes who you attract and how you fit in.',young:'Through your growing professional and social network, {t} flavours who gathers around you.',adult:'Through friends, colleagues and helpers, {t} flavours your network and who gathers around you.',senior:'Through long-term friendships, {t} is the energy running your inner world of support.'},
+      '交友':{child:'Through schoolmates and friendships, {t} colours who they draw close and the bonds they form.',teen:'Through your friend group, {t} shapes who you attract and how you fit in.',young:'Through your growing professional and social network, {t} flavours who gathers around you.',adult:'Through friends, colleagues and helpers, {t} flavours your network and who gathers around you.',senior:'Through long-term friendships, {t} is the energy running your inner world of support.'},
+      '官禄':{child:'In how they approach school and learning, {t} is their natural study style and attitude toward achievement.',teen:'In studies, exams and your first sense of direction, {t} shapes how you perform.',young:'In your early career and ongoing study, {t} is how you work and how fast you rise.',adult:'In career and work, {t} is your working style and how high your work can climb.',senior:'In the legacy of your career and your ongoing purpose, {t} is the energy that drove your lifework.'},
+      '田宅':{child:'At home and in their family environment, {t} shapes their sense of safety and stability.',teen:'At home — your base, your room, your family dynamics — {t} shapes the environment you are growing up in.',young:'In your home life and first steps toward property, {t} shapes where and how you set down roots.',adult:'At home and with property, {t} shapes your roots, your living space and what you build up.',senior:'At home and with family property, {t} shapes your living environment and what you pass on.'},
+      '福德':{child:'Inwardly, {t} sets their emotional world — what makes them happy and how they handle stress.',teen:'Inwardly, {t} shapes your moods, what you enjoy and how you handle emotional swings.',young:'Inwardly, {t} colours your sense of meaning, what you enjoy and your emotional resilience.',adult:'Inwardly, {t} sets your moods, what you enjoy and your peace of mind.',senior:'Inwardly, {t} is your inner contentment — the quality of your emotional and spiritual life.'},
+      '父母':{child:'With parents and teachers, {t} colours those key relationships and how authority lands for them.',teen:'With parents, teachers and authority figures, {t} shapes those bonds at a time of renegotiation.',young:'With parents, mentors and early bosses, {t} shapes how you navigate guidance and authority.',adult:'With parents, elders and bosses, {t} shapes those relationships and matters of paperwork and patronage.',senior:'With elders, authority figures and your own role as a parent or grandparent, {t} shapes those mature bonds.'}
     };
+    var D=S.lang==='zh'?DZ:DE;
     var e=D[pname]; if(!e) return null;
     return e[stage]||e['adult']||null;
+  }
+
+  /* ── good / caution phrase (stage + lang aware) ── */
+  function goodText(p){
+    var st=lifeStage();
+    if(S.lang==='zh'){
+      var TZ={'命宫':{child:'自信心和天生活力上',teen:'自信和个人动力上',young:'自身的能量与方向感',adult:'内心：自信和动能都居优',senior:'内心方向感与活力上'},'兄弟':{child:'兄弟姐妹和玩伴之间',teen:'亲密友谊和兄弟情谊上',young:'兄弟姐妹、亲密同伴和资金上',adult:'兄弟姐妹、亲密友人和资金上',senior:'兄弟姐妹和长期同伴之间'},'夫妻':{child:'亲密友谊中',teen:'亲密友谊和早期情感上',young:'恋爱和早期伴侣关系中',adult:'爱情与伴侣关系中',senior:'长期伴侣关系中'},'子女':{child:'玩耗和创意中',teen:'创意项目和小辈情谊中',young:'创业项目和小辈中',adult:'子女、小辈和创业项目上',senior:'子女、孙子和创意遊产上'},'财帛':{child:'管理零用錢上',teen:'财务和消费上',young:'收入和理财习惯上',adult:'金錢和收入上',senior:'收入、积蓄和财务管理上'},'疾厄':{child:'健康和精力上',teen:'身体能量和健康上',young:'健康与活力上',adult:'健康与精力上',senior:'健康与身体状态上'},'迁移':{child:'外出和新环境中',teen:'外部活动中',young:'旅行和外部世界中',adult:'外出、旅行或应对外界时',senior:'旅行和外部世界中'},'䲆役':{child:'友谊和同学之间',teen:'你的朋友圈中',young:'社交和职业网络中',adult:'通过朋友、同事和人脉',senior:'通过社交支持网络'},'交友':{child:'友谊和同学之间',teen:'你的朋友圈中',young:'社交和职业网络中',adult:'通过朋友、同事和人脉',senior:'通过社交支持网络'},'官禄':{child:'学业和学习中',teen:'学业和考试成绩上',young:'早期职业和学业上',adult:'事业、工作和学业上',senior:'持续的人生目标和事业认可上'},'田宅':{child:'家庭和家庭稳定中',teen:'家中和个人空间上',young:'家庭生活和建立根基上',adult:'家庭、房产和家族资产上',senior:'家庭、房产和稳定上'},'福德':{child:'情绪和内心快乐上',teen:'心境、享乐和内心平静上',young:'意义感和内心平静上',adult:'心境、享乐与内心平静上',senior:'内心平静和心岁安详上'},'父母':{child:'与父母、老师和学校支持中',teen:'与父母、老师和权威的关系中',young:'与导师、早期上司和引导中',adult:'父母、长辈、上司和文件事务上',senior:'家族权威和重要事务上'}};
+      var r=TZ[p]; return r?(r[st]||r['adult']||p):p;
+    }
+    var T={'命宫':{child:'in their confidence and natural energy',teen:'in your confidence and personal momentum',young:'in your energy and direction',adult:'in yourself: confidence and momentum are with you',senior:'in your inner sense of direction and energy'},'兄弟':{child:'among siblings and close playmates',teen:'among close friends and sibling bonds',young:'among siblings, close peers and cashflow',adult:'among siblings, close friends and cashflow',senior:'among siblings and long-standing friends'},'夫妻':{child:'in close friendships',teen:'in close friendships and early bonds',young:'in romance and early partnerships',adult:'in love and your partnership',senior:'in your long-term partnership'},'子女':{child:'in play and creativity',teen:'in creative projects',young:'with creative ventures',adult:'with children, juniors and creative ventures',senior:'with children, grandchildren and creative legacy'},'财帛':{child:'in handling pocket money',teen:'in finances and spending',young:'in income and financial habits',adult:'in money and earning',senior:'in income, savings and financial management'},'疾厄':{child:'in health and energy levels',teen:'in physical energy and health',young:'in health and vitality',adult:'in your health and energy',senior:'in health and physical wellbeing'},'迁移':{child:'in outings and new environments',teen:'in outside activities',young:'in travel and the outside world',adult:'when you go out, travel or deal with the outside world',senior:'in travel and outside engagement'},'䲆役':{child:'through friendships and classmates',teen:'through your friend group',young:'through your social and professional network',adult:'through friends, colleagues and your network',senior:'through your social support network'},'交友':{child:'through friendships and classmates',teen:'through your friend group',young:'through your social and professional network',adult:'through friends, colleagues and your network',senior:'through your social support network'},'官禄':{child:'in school and learning',teen:'in studies and exam results',young:'in your early career and study',adult:'in career, work and study',senior:'in ongoing purpose and recognition'},'田宅':{child:'at home and in family stability',teen:'at home and in your personal space',young:'in home life and building your base',adult:'in home, property and family assets',senior:'in home, property and stability'},'福德':{child:'in their mood and inner happiness',teen:'in mood, enjoyment and wellbeing',young:'in sense of meaning and inner peace',adult:'in your mood, enjoyment and peace of mind',senior:'in inner peace and contentment'},'父母':{child:'with parents, teachers and school support',teen:'with parents, teachers and authority',young:'with mentors, early bosses and guidance',adult:'with parents, elders, bosses and paperwork',senior:'with family authority and important matters'}};
+    var row=T[p]; return row?(row[st]||row['adult']||p):p;
+  }
+  function cautionText(p){
+    var st=lifeStage();
+    if(S.lang==='zh'){
+      var TZ={'命宫':{child:'孩子可能感到不安或自信心不足——保护他们的日常规律、休息和情绪稳定。',teen:'你可能感到情绪波动、受压或迷茂——保护休息，与信任的人倾诉，避免冲动决定。',young:'你可能感到拉伸或焦躁——保护心理健康，不要过度承诺。',adult:'你可能感到压力、情绪低落或过度拉伸。避免冲动行事。',senior:'一段内心紧张或精力不佳的时期——放慢脚步，保护内心平静。'},'兄弟':{child:'兄弟姐妹间的摩擦——帮助他们平静化解。',teen:'与兄弟姐妹或密友的竞争或紧张——不要让比较打击你的自信。',young:'与兄弟姐妹或密友摩擦；借出的钆可能难以返还——谨慎处理。',adult:'与兄弟姐妹或密友摩擦，借出的钆可能难返。控制资金流。',senior:'与兄弟姐妹或共同资产发生摩擦——小心处理。'},'夫妻':{child:'与密友的小摩擦——一个练习沟通的好时机。',teen:'与密友或早期恋情的波折——在反应之前深呼吸。',young:'与伴侣的摩擦——尽早沟通，避免陷入僵局。',adult:'与伴侣的紧张——小事容易引发。温和沟通，避免在愤怒时做重大决定。',senior:'伴侣关系中的摩擦——给彼此空间，耐心沟通。'},'子女':{child:'小孩居子难安——用有组织的活动来引导精力。',teen:'可能与小辈发生冲突或创意块——退后一步，深呼吸。',young:'小心与小辈人物发生冲突，或在创意项目上失望。',adult:'照顶子女或小辈。谨慎处理确带验乐与小辈有关的风险。',senior:'与子女或孙子之间的紧张——多听少指。'},'财帛':{child:'对零用錢冲动——这是教导储蓄的好时机。',teen:'谨慎消费，这个时期避免借钆给朋友。',young:'资金容易漏出——注意冲动消费，避免新的财务风险。',adult:'资金容易漏出。避免风险消费，仔细核对每笔交易，保留缓冲层。',senior:'谨慎护守积蓄；避免新的财务风险，审查任何重大承诺。'},'疾厄':{child:'精力下降或小病小痛——照顶他们的睡眠、饮食和户外活动。',teen:'身体需要更多休息——在忙碌时期不要省略睡眠或饰。',young:'健康信号需要关注。不要强撑着警告信号。',adult:'健康需要关注。不要忽视身体信号，带安居多休息。',senior:'需认真对待健康的时期——放慢节奏，不要拖延体检。'},'迁移':{child:'环境变化带来不安——额外的安慰和规律有助。',teen:'在舒适区之外感觉更笨拘——在陌生情境中慢慢来。',young:'应对外部世界时遭遇阔砼——提前规划，对延误保持耐心。',adult:'外出或旅行时遭遇阔砼。谨慎驾车，在陌生地方保持警觉。',senior:'外出或旅行时要格外小心——提前规划，不要仓促。'},'䲆役':{child:'一个朋友可能不友善或排斥他们——帮助孩子应对。',teen:'一个朋友可能让你失望，或同伴压力增加——远离消耗你精力的人。',young:'一个同事或朋友可能让你失望；谨慎信任。',adult:'朋友或同事可能让你失望。保持距离，不要过度信任新联系。',senior:'小心你倒向谁——并非每个人都以你的利益为逆。'},'交友':{child:'一个朋友可能不友善或排斥他们——帮助孩子应对。',teen:'一个朋友可能让你失望，或同伴压力增加——远离消耗你精力的人。',young:'一个同事或朋友可能让你失望；谨慎信任。',adult:'朋友或同事可能让你失望。保持距离，不要过度信任新联系。',senior:'小心你倒向谁——并非每个人都以你的利益为逆。'},'官禄':{child:'学业可能感觉更尽或动力下降——保持规律，庆祝小进步。',teen:'学业应力或动力下降——不要堆叠额外承诺。',young:'工作压力或职业拈折——重要决定要放慢，确认后再承诺。',adult:'工作中就有压力或失误。避免草率改变工作，确认后再承诺。',senior:'工作相关压力——尽量放下，内心平静更重要。'},'田宅':{child:'家中的动荡会影响情绪和学业——安静稳定的居家很重要。',teen:'家中感觉紧张或不安——尝试让个人空间成为你的锡山。',young:'家居或租赁问题需要关注——仔细阅读合同，避免仓促政房决定。',adult:'家居或房产需要小心处理——修缓、家庭紧张或大宗购置。开始前仔细阅读条款。',senior:'房产和居住事宜需谨慎处理——避免仓促关于居住安排的决定。'},'福德':{child:'比平常更焦虑或情绪敏感——给余额的安慰和安静时光。',teen:'思虑过多或入睡困难——减轻心理负担，保护会放松的时光。',young:'焦虑或不安，心情低落时不要做重大决定。',adult:'焦虑和思虑过多，入睡不安。心情低落时不要判断；小心消费换得安慰。',senior:'内心平静不足的时期——优先休息和真正滨养你的事物。'},'父母':{child:'与父母或老师的摩擦——家长应与学校保持密切沟通。',teen:'与父母或老师的紧张或考试压力增加——开放沟通而非压抑。',young:'与上司或导师的摩擦，或文件出错——谨慎处理文件。',adult:'与上司或权威人物的摩擦，或文件包含错误。谨慎处理文件，保持耐心。',senior:'关于长辈健康、法律文件或家族权威的问题——流程化处理。'}};
+      var r=TZ[p]; return r?(r[st]||r['adult']||'需要额外谨慎的领域。'):'需要额外谨慎的领域。';
+    }
+    var T={'命宫':{child:'They may feel unsettled or low on confidence. Protect their routine, rest and emotional stability.',teen:'You may feel moody or pressured. Protect your rest, talk to someone you trust, and avoid rash decisions.',young:'You may feel stretched or restless. Protect your mental health and do not overcommit.',adult:'You may feel pressured, moody or stretched thin. Avoid impulsive moves.',senior:'A period of inner tension or low energy. Take it easy and protect your peace.'},'兄弟':{child:'Friction with siblings or squabbles — help them resolve it calmly.',teen:'Rivalry or tension with a sibling or close friend — do not let comparisons knock your confidence.',young:'Friction with siblings or close friends; money you lend may not come back.',adult:'Friction with siblings or close friends, and money lent may not return. Keep cashflow tight.',senior:'Friction with siblings or shared family assets — tread carefully.'},'夫妻':{child:'Small social friction with a close friend — a good time to practise talking things through.',teen:'Drama in a close friendship or first relationship — take a breath before reacting.',young:'Friction with a romantic partner — communicate early before things escalate.',adult:'Tension with your partner — small things can flare. Communicate gently and avoid big decisions in anger.',senior:'Friction in the partnership — give each other space and communicate with patience.'},'子女':{child:'Restless and hard to settle — channel the energy with structure and clear activity.',teen:'A period where clashes with juniors or creative blocks surface — step back and breathe.',young:'Watch out for conflict with younger people or disappointment with creative projects.',adult:'Watch over children or juniors. Be careful with risky pleasures and deals involving younger people.',senior:'Tension with children or grandchildren — listen more than direct.'},'财帛':{child:'Impulsive with pocket money — a good time to teach about saving.',teen:'Be careful with spending and avoid lending money to friends this period.',young:'Money is prone to leaking out — watch impulsive spending and avoid new financial risks.',adult:'Money is prone to leaks. Avoid risky spending, double-check every transaction and keep a buffer.',senior:'Guard savings carefully; avoid new financial risks and review any big commitments.'},'疾厄':{child:'Lower energy or small illnesses — guard their sleep, food and outdoor time.',teen:'Your body needs more rest. Do not skip sleep or meals during a busy period.',young:'Health signals need attention. Do not push through warning signs; rest when your body asks.',adult:'Health needs attention. Do not ignore body signals, get proper rest and be accident-aware.',senior:'A period to take health seriously. Pace yourself and do not delay check-ups.'},'迁移':{child:'Unsettled by changes of environment — extra reassurance and routine helps.',teen:'Things feel more awkward outside your comfort zone — go slow in unfamiliar situations.',young:'Friction when dealing with the outside world — plan ahead and be patient with delays.',adult:'Friction when out or travelling. Drive carefully, allow for delays and stay cautious in unfamiliar places.',senior:'Take extra care travelling or in the outside world — plan ahead and do not rush.'},'䲆役':{child:'A friend might be unkind or leave them out — help them navigate it.',teen:'A friend may let you down or peer pressure increases — step back from anyone who drains your energy.',young:'A colleague or friend may let you down; watch who you trust with important matters.',adult:'A friend or colleague may let you down. Keep some distance; do not over-trust new contacts.',senior:'Be cautious about who you lean on — not everyone has your best interests at heart.'},'交友':{child:'A friend might be unkind or leave them out — help them navigate it.',teen:'A friend may let you down or peer pressure increases — step back from anyone who drains your energy.',young:'A colleague or friend may let you down; watch who you trust with important matters.',adult:'A friend or colleague may let you down. Keep some distance; do not over-trust new contacts.',senior:'Be cautious about who you lean on — not everyone has your best interests at heart.'},'官禄':{child:'School may feel harder or less motivating — keep routines steady and celebrate small wins.',teen:'Studies feel heavier or motivation dips — do not pile on extra commitments; keep it consistent.',young:'Work pressure or a career stumble — slow down on important decisions and double-check before committing.',adult:'Pressure or mistakes at work. Avoid rash job changes and double-check before you commit.',senior:'Work-related pressure or recognition issues — let it go where you can; peace matters more.'},'田宅':{child:'Disruption at home can spill into mood and school — a calm, stable place matters a lot.',teen:'Home feels tense or unsettled — try to keep your personal space as your anchor.',young:'Home or rental issues need attention — read fine print carefully and avoid rushing property decisions.',adult:'Home or property needs care — repairs, family tension or a big purchase. Read fine print before signing.',senior:'Property or home matters need careful handling — avoid rushing decisions about living arrangements.'},'福德':{child:'More anxious or emotionally sensitive than usual — give extra reassurance and quiet downtime.',teen:'Overthinking or sleep issues — ease the mental load and protect your downtime.',young:'Anxiety or restlessness; do not make big decisions when you feel low.',adult:'Anxiety and overthinking, restless sleep. Do not decide when you feel low; watch comfort-spending.',senior:'A period of low inner peace — prioritise rest and things that genuinely nourish you.'},'父母':{child:'Friction with parents or teachers — parents should stay closely in the loop at school.',teen:'Tension with parents or teachers, or exam nerves spike — communicate openly.',young:'Friction with a boss or mentor, or errors in documents — handle paperwork carefully.',adult:'Friction with bosses or authority, or errors in documents. Handle paperwork carefully and be patient.',senior:'Issues around elders health, legal documents or family authority — deal with them methodically.'}};
+    var row=T[p]; return row?(row[st]||row['adult']||'an area needing extra care.'):'an area needing extra care.';
   }
 
   /* how a trait plays out in each palace (plain English) */
@@ -394,45 +472,32 @@
     '权':'gets busy and powerful — you take charge, expand, and carry more responsibility here',
     '科':'gets a lift — a good name, recognition, clarity and helpful people show up here'
   };
-  function goodText(p){
-    var st=lifeStage();
-    var T={
-      '命宫':{child:'in their confidence and natural energy',teen:'in your confidence and personal momentum',young:'in your energy and direction',adult:'in yourself: confidence and momentum are with you',senior:'in your inner sense of direction and energy'},
-      '兄弟':{child:'among siblings and close playmates',teen:'among close friends and sibling bonds',young:'among siblings, close peers and cashflow',adult:'among siblings, close friends and cashflow',senior:'among siblings and long-standing friends'},
-      '夫妻':{child:'in close friendships',teen:'in close friendships and early bonds',young:'in romance and early partnerships',adult:'in love and your partnership',senior:'in your long-term partnership'},
-      '子女':{child:'in play and creativity',teen:'in creative projects',young:'with creative ventures',adult:'with children, juniors and creative ventures',senior:'with children, grandchildren and creative legacy'},
-      '财帛':{child:'in handling pocket money',teen:'in finances and spending',young:'in income and financial habits',adult:'in money and earning',senior:'in income, savings and financial management'},
-      '疾厄':{child:'in health and energy levels',teen:'in physical energy and health',young:'in health and vitality',adult:'in your health and energy',senior:'in health and physical wellbeing'},
-      '迁移':{child:'in outings and new environments',teen:'in outside activities',young:'in travel and the outside world',adult:'when you go out, travel or deal with the outside world',senior:'in travel and outside engagement'},
-      '䲆役':{child:'through friendships and classmates',teen:'through your friend group',young:'through your social and professional network',adult:'through friends, colleagues and your network',senior:'through your social support network'},
-      '交友':{child:'through friendships and classmates',teen:'through your friend group',young:'through your social and professional network',adult:'through friends, colleagues and your network',senior:'through your social support network'},
-      '官禄':{child:'in school and learning',teen:'in studies and exam results',young:'in your early career and study',adult:'in career, work and study',senior:'in ongoing purpose and recognition'},
-      '田宅':{child:'at home and in family stability',teen:'at home and in your personal space',young:'in home life and building your base',adult:'in home, property and family assets',senior:'in home, property and stability'},
-      '福德':{child:'in their mood and inner happiness',teen:'in mood, enjoyment and wellbeing',young:'in sense of meaning and inner peace',adult:'in your mood, enjoyment and peace of mind',senior:'in inner peace and contentment'},
-      '父母':{child:'with parents, teachers and school support',teen:'with parents, teachers and authority',young:'with mentors, early bosses and guidance',adult:'with parents, elders, bosses and paperwork',senior:'with family authority and important matters'}
-    };
-    var row=T[p]; return row?(row[st]||row['adult']||p):p;
-  }
-  function cautionText(p){
-    var st=lifeStage();
-    var T={
-      '命宫':{child:'They may feel unsettled or low on confidence. Protect their routine, rest and emotional stability.',teen:'You may feel moody or pressured. Protect your rest, talk to someone you trust, and avoid rash decisions.',young:'You may feel stretched or restless. Protect your mental health and do not overcommit.',adult:'You may feel pressured, moody or stretched thin. Avoid impulsive moves.',senior:'A period of inner tension or low energy. Take it easy and protect your peace.'},
-      '兄弟':{child:'Friction with siblings or squabbles — help them resolve it calmly.',teen:'Rivalry or tension with a sibling or close friend — do not let comparisons knock your confidence.',young:'Friction with siblings or close friends; money you lend may not come back.',adult:'Friction with siblings or close friends, and money lent may not return. Keep cashflow tight.',senior:'Friction with siblings or shared family assets — tread carefully.'},
-      '夫妻':{child:'Small social friction with a close friend — a good time to practise talking things through.',teen:'Drama in a close friendship or first relationship — take a breath before reacting.',young:'Friction with a romantic partner — communicate early before things escalate.',adult:'Tension with your partner — small things can flare. Communicate gently and avoid big decisions in anger.',senior:'Friction in the partnership — give each other space and communicate with patience.'},
-      '子女':{child:'Restless and hard to settle — channel the energy with structure and clear activity.',teen:'A period where clashes with juniors or creative blocks surface — step back and breathe.',young:'Watch out for conflict with younger people or disappointment with creative projects.',adult:'Watch over children or juniors. Be careful with risky pleasures and deals involving younger people.',senior:'Tension with children or grandchildren — listen more than direct.'},
-      '财帛':{child:'Impulsive with pocket money — a good time to teach about saving.',teen:'Be careful with spending and avoid lending money to friends this period.',young:'Money is prone to leaking out — watch impulsive spending and avoid new financial risks.',adult:'Money is prone to leaks. Avoid risky spending, double-check every transaction and keep a buffer.',senior:'Guard savings carefully; avoid new financial risks and review any big commitments.'},
-      '疾厄':{child:'Lower energy or small illnesses — guard their sleep, food and outdoor time.',teen:'Your body needs more rest. Do not skip sleep or meals during a busy period.',young:'Health signals need attention. Do not push through warning signs; rest when your body asks.',adult:'Health needs attention. Do not ignore body signals, get proper rest and be accident-aware.',senior:'A period to take health seriously. Pace yourself and do not delay check-ups.'},
-      '迁移':{child:'Unsettled by changes of environment — extra reassurance and routine helps.',teen:'Things feel more awkward outside your comfort zone — go slow in unfamiliar situations.',young:'Friction when dealing with the outside world — plan ahead and be patient with delays.',adult:'Friction when out or travelling. Drive carefully, allow for delays and stay cautious in unfamiliar places.',senior:'Take extra care travelling or in the outside world — plan ahead and do not rush.'},
-      '䲆役':{child:'A friend might be unkind or leave them out — help them navigate it.',teen:'A friend may let you down or peer pressure increases — step back from anyone who drains your energy.',young:'A colleague or friend may let you down; watch who you trust with important matters.',adult:'A friend or colleague may let you down. Keep some distance; do not over-trust new contacts.',senior:'Be cautious about who you lean on — not everyone has your best interests at heart.'},
-      '交友':{child:'A friend might be unkind or leave them out — help them navigate it.',teen:'A friend may let you down or peer pressure increases — step back from anyone who drains your energy.',young:'A colleague or friend may let you down; watch who you trust with important matters.',adult:'A friend or colleague may let you down. Keep some distance; do not over-trust new contacts.',senior:'Be cautious about who you lean on — not everyone has your best interests at heart.'},
-      '官禄':{child:'School may feel harder or less motivating — keep routines steady and celebrate small wins.',teen:'Studies feel heavier or motivation dips — do not pile on extra commitments; keep it consistent.',young:'Work pressure or a career stumble — slow down on important decisions and double-check before committing.',adult:'Pressure or mistakes at work. Avoid rash job changes and double-check before you commit.',senior:'Work-related pressure or recognition issues — let it go where you can; peace matters more.'},
-      '田宅':{child:'Disruption at home can spill into mood and school — a calm, stable place matters a lot.',teen:'Home feels tense or unsettled — try to keep your personal space as your anchor.',young:'Home or rental issues need attention — read fine print carefully and avoid rushing property decisions.',adult:'Home or property needs care — repairs, family tension or a big purchase. Read fine print before signing.',senior:'Property or home matters need careful handling — avoid rushing decisions about living arrangements.'},
-      '福德':{child:'More anxious or emotionally sensitive than usual — give extra reassurance and quiet downtime.',teen:'Overthinking or sleep issues — ease the mental load and protect your downtime.',young:'Anxiety or restlessness; do not make big decisions when you feel low.',adult:'Anxiety and overthinking, restless sleep. Do not decide when you feel low; watch comfort-spending.',senior:'A period of low inner peace — prioritise rest and things that genuinely nourish you.'},
-      '父母':{child:'Friction with parents or teachers — parents should stay closely in the loop at school.',teen:'Tension with parents or teachers, or exam nerves spike — communicate openly.',young:'Friction with a boss or mentor, or errors in documents — handle paperwork carefully.',adult:'Friction with bosses or authority, or errors in documents. Handle paperwork carefully and be patient.',senior:'Issues around elders health, legal documents or family authority — deal with them methodically.'}
-    };
-    var row=T[p]; return row?(row[st]||row['adult']||'an area needing extra care.'):'an area needing extra care.';
-  }
-    /* one- or two-word tag per palace, for the at-a-glance month list */
+  var GOOD={
+    '命宫':'in yourself: confidence and momentum are with you','兄弟':'among siblings, close friends and cashflow',
+    '夫妻':'in love and your partnership','子女':'with children, juniors and creative ventures',
+    '财帛':'in money and earning','疾厄':'in your health and energy',
+    '迁移':'when you go out, travel or deal with the outside world','仆役':'through friends, colleagues and your network',
+    '交友':'through friends, colleagues and your network','官禄':'in career, work and study',
+    '田宅':'in home, property and family assets','福德':'in your mood, enjoyment and peace of mind',
+    '父母':'with parents, elders, bosses and paperwork'
+  };
+  /* the danger / be-careful note when 化忌 lands in a palace */
+  var CAUTION={
+    '命宫':'You may feel pressured, moody or stretched thin. Avoid impulsive moves and don’t pile everything onto yourself.',
+    '兄弟':'Friction with siblings or close friends, and money lent out may not come back. Keep cashflow tight; don’t guarantee others’ loans.',
+    '夫妻':'Tension with your partner — small things flare into arguments. Communicate gently and don’t make big relationship decisions in anger.',
+    '子女':'Watch over children or juniors and avoid over-indulgence. Be careful with risky pleasures and with deals involving younger people.',
+    '财帛':'Money is prone to leaks. Avoid risky spending or investment, double-check every transaction, and keep a cash buffer.',
+    '疾厄':'Health needs attention — don’t ignore body signals, get proper rest, and be more accident-aware than usual.',
+    '迁移':'Friction comes from outside or while travelling. Drive carefully, allow for delays, and stay cautious in unfamiliar places.',
+    '仆役':'A friend or colleague may let you down, or gossip and other people’s problems drag you in. Keep some distance; don’t over-trust new contacts.',
+    '交友':'A friend or colleague may let you down, or gossip and other people’s problems drag you in. Keep some distance; don’t over-trust new contacts.',
+    '官禄':'Pressure or mistakes at work. Slow down on important tasks, avoid rash job changes, and double-check before you commit.',
+    '田宅':'Home or property matters need care — repairs, family-home tension, or a big purchase. Read the fine print before signing anything.',
+    '福德':'Anxiety and overthinking, restless sleep. Don’t make decisions when you feel low, and watch impulsive habits or comfort-spending.',
+    '父母':'Parents’ or elders’ health, friction with bosses or authority, or errors in documents. Handle paperwork carefully and be patient with superiors.'
+  };
+  /* one- or two-word tag per palace, for the at-a-glance month list */
   var TAG={
     '命宫':'self & drive','兄弟':'siblings / cashflow','夫妻':'relationship','子女':'children / creativity',
     '财帛':'money','疾厄':'health','迁移':'travel / outside','仆役':'friends / network','交友':'friends / network',
@@ -486,7 +551,7 @@
 
   /* ---------- state ---------- */
   var S = { astrolabe:null, mode:'natal', sel:null, year:new Date().getFullYear(),
-            month:1, decadeIdx:null, gender:'male', cal:'solar', leap:false, hAtDate:null };
+            month:1, decadeIdx:null, gender:'male', cal:'solar', leap:false, hAtDate:null, lang:'en' };
 
   /* ---------- starfield ---------- */
   (function(){
@@ -511,6 +576,14 @@
   (function(){var sel=document.getElementById('btime');
     for(var i=0;i<12;i++){var o=document.createElement('option');o.value=i;o.textContent=SHI[i][0];sel.appendChild(o);}
     sel.value=5;})();
+
+  /* ---------- language toggle ---------- */
+  document.getElementById('langSeg').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b||!b.dataset.lang) return;
+    [].forEach.call(this.children,function(x){x.classList.remove('on');}); b.classList.add('on');
+    S.lang=b.dataset.lang;
+    if(S.astrolabe){ renderChart(); renderReading(); }
+  });
 
   /* ---------- cast ---------- */
   document.getElementById('castBtn').addEventListener('click',cast);
@@ -677,7 +750,7 @@
       '<div class="row" style="margin-top:5px"><b>五行局</b> '+fe+'</div>'+
       '<div class="row"><b>命主</b> '+a.soul+' <b>身主</b> '+a.body+'</div>'+
       (age!==null?'<div class="row" style="margin-top:6px;color:var(--gold)"><b>'+sl+'</b></div>':'')+
-      '<button id="verifyBtn" style="margin-top:10px;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 12px;font-size:11px;cursor:pointer">Verify chart data</button>';
+      '<button id="verifyBtn" style="margin-top:10px;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 12px;font-size:11px;cursor:pointer">'+tx('Verify chart data','核对盘数')+'</button>';
     root.appendChild(c);
     document.getElementById('verifyBtn').addEventListener('click',function(e){e.stopPropagation();showVerify();});
   }
@@ -698,14 +771,14 @@
       return;
     }
     if(!S.sel){
-      read.innerHTML='<div class="empty">Tap any palace to read, in plain English, what its stars say about that part of your life.<br><br>The glowing palace is your 命宫 (Self) — the foundation everything else is read from. Switch to <b style="color:var(--gold)">流月 Month</b> to get a month-by-month forecast.</div>';
+      read.innerHTML='<div class="empty">'+tx('Tap any palace to read, in plain English, what its stars say about that part of your life.<br><br>The glowing palace is your 命宫 (Self) — the foundation everything else is read from. Switch to <b style="color:var(--gold)">流月 Month</b> to get a month-by-month forecast.','点击盘中任意宫位，即可了解其主星对那一部分人生的含义。<br><br>闪烁的宫位是你的命宫（自我）——是解读整个星盘的根干。切换至<b style="color:var(--gold)">流月</b>可获得逐月预测。')+'</div>';
       return;
     }
     var p=S.astrolabe.palaces.filter(function(x){return x.earthlyBranch===S.sel;})[0];
     if(!p) return;
-    var dom=PALACE[p.name]||[p.name,''];
+    var dom=(S.lang==='zh'?PALACE_ZH[p.name]:null)||PALACE[p.name]||[p.name,''];
     var html='<h3><span class="zh">'+p.name+'</span><span class="en">'+dom[0]+(p.isBodyPalace?' · 身宫 Body':'')+'</span></h3>';
-    html+='<div class="domain"><b>What this palace covers:</b> '+dom[1]+'</div>';
+    html+='<div class="domain"><b>'+tx('What this palace covers:','此宫所属领域：')+'</b> '+dom[1]+'</div>';
 
     if(p.majorStars.length){
       p.majorStars.forEach(function(s){
@@ -714,8 +787,8 @@
         html+='<div class="block"><div class="sh">'+s.name+(d?'<span class="en">'+d[0]+' · '+d[1]+'</span>':'')+'</div>';
         if(d){ html+='<p>'+d[2]+'</p>'; }
         // plain "what it means for THIS area"
-        var stage=lifeStage(), eff=palaceEffectText(p.name,stage), key=STARKEY[s.name];
-        if(eff&&key){ html+='<p style="color:var(--purple)"><b style="color:var(--gold);font-family:var(--sans)">In plain terms →</b> '+eff.replace('{t}',key)+'</p>'; }
+        var stage=lifeStage(), eff=palaceEffectText(p.name,stage), key=(S.lang==='zh'?STARKEY_ZH:STARKEY)[s.name];
+        if(eff&&key){ html+='<p style="color:var(--purple)"><b style="color:var(--gold);font-family:var(--sans)">'+tx('In plain terms →','实质意义 →')+'</b> '+eff.replace('{t}',key)+'</p>'; }
         var notes=[];
         if(br) notes.push('Here this star is <b>'+br+'</b> ('+s.brightness.replace(/[\[\]]/g,'')+'), so its qualities '+(['brilliant','flourishing','capable'].indexOf(br)>=0?'come through strongly and work in your favour.':br==='favourable'||br==='steady'?'work, but you have to put in effort.':'are strained and need conscious support — don’t rely on them blindly.'));
         if(s.mutagen) notes.push('It carries <b>化'+s.mutagen+' ('+MUT_EN[s.mutagen]+')</b> from birth — '+(s.mutagen==='忌'?'a lifelong sensitive spot here: '+cautionText(p.name):'a lifelong bright spot: this area is naturally favoured ('+TYPEWORD[s.mutagen]+').'));
@@ -825,29 +898,38 @@
     var fdesc=fd[1]||'';
     var land=scopeLandings(scope);
     var html='<h3><span class="zh">'+when.replace(/ ·.*/,'')+'</span><span class="en">'+enwhen+' · '+(scope.heavenlyStem+scope.earthlyBranch)+'</span></h3>';
-    html+='<div class="domain"><b>Where the action is:</b> this period lands on your <b style="color:var(--gold);font-family:var(--cjk)">'+focusNatal+'</b> ('+fd[0]+'), so '+(fdesc?fdesc.charAt(0).toLowerCase()+fdesc.slice(1):'this area is highlighted.')+' That area is front and centre now.</div>';
+    html+='<div class="domain"><b>'+tx('Where the action is:','重点局：')+'</b> '+
+      tx('this period lands on your ','this period lands on your ')+
+      '<b style="color:var(--gold);font-family:var(--cjk)">'+focusNatal+'</b>'+(S.lang==='zh'?'':' ('+fd[0]+')')+
+      tx(', so '+(fdesc?fdesc.charAt(0).toLowerCase()+fdesc.slice(1):'this area is highlighted.')+' That area is front and centre now.',
+         '，因此这个区域现在处于聚焦状态。')+'</div>';
 
     // opportunities
     var ops=land.filter(function(x){return x.type!=='忌';});
     if(ops.length){
-      html+='<div class="block"><div class="sh" style="color:var(--jade)">Good energy — make use of it<span class="en">禄 / 权 / 科</span></div>';
+      html+='<div class="block"><div class="sh" style="color:var(--jade)">'+tx('Good energy — make use of it','利气时机——应势而为')+'<span class="en">禄 / 权 / 科</span></div>';
       ops.forEach(function(o){
         html+='<p><span class="chip" style="background:var(--'+mutColorVar(o.type)+');color:#1a1430;font-family:var(--cjk);font-size:11px;border-radius:4px;padding:1px 6px">'+o.star+' 化'+o.type+'</span> '+
-          'Your <b style="color:var(--gold);font-family:var(--cjk)">'+o.flowPalace+'</b> '+TYPEWORD[o.type]+' — i.e. good things '+(goodText(o.flowPalace)||'')+'.</p>';
+          tx('Your ','你的')+'<b style="color:var(--gold);font-family:var(--cjk)">'+o.flowPalace+'</b>'+
+          tx(' '+TYPEWORD[o.type]+' — i.e. good things '+(goodText(o.flowPalace)||'')+'.','(化'+o.type+')——'+(goodText(o.flowPalace)||'')+'。')+'</p>';
       });
       html+='</div>';
     }
     // cautions
     var ji=land.filter(function(x){return x.type==='忌';});
     if(ji.length){
-      html+='<div class="block"><div class="sh" style="color:var(--crimson)">Be careful — the danger spot<span class="en">化忌</span></div>';
+      html+='<div class="block"><div class="sh" style="color:var(--crimson)">'+tx('Be careful — the danger spot','警惕点——小心为妙')+'<span class="en">化忌</span></div>';
       ji.forEach(function(o){
         html+='<p><span class="chip" style="background:var(--crimson);color:#1a1430;font-family:var(--cjk);font-size:11px;border-radius:4px;padding:1px 6px">'+o.star+' 化忌</span> '+
-          'falls on your <b style="color:#ffb3b3;font-family:var(--cjk)">'+o.flowPalace+'</b>. '+cautionText(o.flowPalace)+'</p>';
+          tx('falls on your ','落入你的')+'<b style="color:#ffb3b3;font-family:var(--cjk)">'+o.flowPalace+'</b>'+tx('. ','。')+cautionText(o.flowPalace)+'</p>';
       });
       html+='</div>';
     }
-    html+='<p class="mutline" style="margin-top:14px">Tap any palace on the chart to see how this period plays out there. Use the ‹ › arrows to move through the '+(S.mode==='month'?'months':S.mode==='decade'?'decades':'years')+'.</p>';
+    var zhWord=S.mode==='month'?'月':S.mode==='decade'?'大限':'年';
+    var enWord=S.mode==='month'?'months':S.mode==='decade'?'decades':'years';
+    html+='<p class="mutline" style="margin-top:14px">'+
+      tx('Tap any palace on the chart to see how this period plays out there. Use the ‹ › arrows to move through the '+enWord+'.',
+         '点击盘中任意宫位查看具体解读。小箭头 ‹ › 可切换每'+zhWord+'。')+'</p>';
     return html;
   }
 
@@ -990,7 +1072,6 @@
   }
   function monLabel(m){return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][(m-1+12)%12];}
 
-
   /* ---------- verification modal ---------- */
   function showVerify(){
     var a=S.astrolabe;
@@ -1013,29 +1094,31 @@
       var bg=n.type==='禄'?'var(--jade)':n.type==='权'?'var(--amethyst)':n.type==='科'?'var(--topaz)':'var(--crimson)';
       return '<div style="background:'+bg+';color:#1a1430;border-radius:8px;padding:6px 12px;font-size:13px;font-family:var(--cjk)">'+n.star+' 化'+n.type+' > '+n.palace+' ('+n.branch+')</div>';
     }).join('');
+    var hl=tx('Chart Verification','核对盘数');
+    var hp=tx('Cross-check these values against any ZWDS tool online (search 紫微斗数排盘). The most important to match: 五行局, 命宫 branch, and the four natal transformations.','将这些参数与任意紫微斗数工具交叉核对。最重要的三项：五行局、命宫地支和四化。');
     var html='<div id="verifyModal" style="position:fixed;inset:0;z-index:999;background:rgba(0,0,20,.88);overflow-y:auto;padding:24px 16px">'+
       '<div style="max-width:780px;margin:0 auto;background:#141a44;border:1px solid var(--line);border-radius:16px;padding:22px">'+
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">'+
-        '<h3 style="margin:0;font-family:var(--cjk);font-size:20px;color:var(--gold)">紫微斗數 Chart Verification</h3>'+
-        '<button id="closeVerify" style="background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 14px;cursor:pointer">Close</button></div>'+
-      '<p style="color:var(--muted);font-size:12.5px;margin:0 0 16px">Cross-check these values against any ZWDS tool online (search 紫微斗数排盘). The most important to match: 五行局, 命宫 branch, and the four natal transformations.</p>'+
+        '<h3 style="margin:0;font-family:var(--cjk);font-size:20px;color:var(--gold)">紫微斗數 '+hl+'</h3>'+
+        '<button id="closeVerify" style="background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 14px;cursor:pointer">'+tx('Close','关闭')+'</button></div>'+
+      '<p style="color:var(--muted);font-size:12.5px;margin:0 0 16px">'+hp+'</p>'+
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin-bottom:18px;font-size:13px">'+
-        '<div><span style="color:var(--muted)">Solar date: </span><b>'+a.solarDate+'</b></div>'+
-        '<div><span style="color:var(--muted)">Lunar date: </span><b>'+a.lunarDate+'</b></div>'+
-        '<div><span style="color:var(--muted)">四柱 pillars: </span><b>'+a.chineseDate+'</b></div>'+
+        '<div><span style="color:var(--muted)">'+tx('Solar date','阳历日期')+': </span><b>'+a.solarDate+'</b></div>'+
+        '<div><span style="color:var(--muted)">'+tx('Lunar date','农历日期')+': </span><b>'+a.lunarDate+'</b></div>'+
+        '<div><span style="color:var(--muted)">四柱: </span><b>'+a.chineseDate+'</b></div>'+
         '<div><span style="color:var(--muted)">性别: </span><b>'+(S.gender==='male'?'男 Male':'女 Female')+'</b></div>'+
         '<div><span style="color:var(--muted)">五行局: </span><b style="color:var(--gold)">'+a.fiveElementsClass+'</b></div>'+
         '<div><span style="color:var(--muted)">命主 / 身主: </span><b>'+a.soul+' / '+a.body+'</b></div>'+
         '<div><span style="color:var(--muted)">命宫 branch: </span><b style="color:var(--gold)">'+a.palaces.find(function(p){return p.name==='命宫';}).earthlyBranch+'</b></div>'+
         '<div><span style="color:var(--muted)">身宫: </span><b>'+(a.palaces.find(function(p){return p.isBodyPalace;})||{name:'-'}).name+'</b></div>'+
       '</div>'+
-      '<div style="margin-bottom:18px"><div style="font-size:12px;color:var(--gold);margin-bottom:8px">NATAL FOUR TRANSFORMATIONS 本命四化</div>'+
+      '<div style="margin-bottom:18px"><div style="font-size:12px;color:var(--gold);margin-bottom:8px">'+tx('NATAL FOUR TRANSFORMATIONS','本命四化')+'</div>'+
       '<div style="display:flex;flex-wrap:wrap;gap:8px">'+chips+'</div></div>'+
-      '<div style="font-size:12px;color:var(--gold);margin-bottom:8px">PALACE BY PALACE 十二宫</div>'+
+      '<div style="font-size:12px;color:var(--gold);margin-bottom:8px">'+tx('PALACE BY PALACE','十二宫一览')+'</div>'+
       '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px">'+
-        '<thead><tr style="color:var(--muted);border-bottom:1px solid var(--line)"><th style="text-align:left;padding:6px 8px">宫</th><th>干支</th><th>Major stars</th><th>Minor stars</th><th>Decade</th></tr></thead>'+
+        '<thead><tr style="color:var(--muted);border-bottom:1px solid var(--line)"><th style="text-align:left;padding:6px 8px">宫</th><th>干支</th><th>'+tx('Major stars','主星')+'</th><th>'+tx('Minor stars','小星')+'</th><th>'+tx('Decade','大限')+'</th></tr></thead>'+
         '<tbody style="font-family:var(--cjk)">'+rows+'</tbody></table></div>'+
-      '<p style="color:var(--faint);font-size:11px;margin-top:14px">The 五行局, 命宫 branch, and the four natal transformations must match exactly. Minor star placement can differ between ZWDS schools.</p>'+
+      '<p style="color:var(--faint);font-size:11px;margin-top:14px">'+tx('The 五行局, 命宫 branch, and the four natal transformations must match exactly.','Five Elements bureau, 命宫地支和四化必须完全匹配。')+'</p>'+
       '</div></div>';
     document.body.insertAdjacentHTML('beforeend',html);
     document.getElementById('closeVerify').addEventListener('click',function(){document.getElementById('verifyModal').remove();});
